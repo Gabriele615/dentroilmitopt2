@@ -317,14 +317,6 @@ h1,h2,h3{font-family:var(--title);line-height:1.2;margin:0}
 .fl-none{margin:0;opacity:.6;font-style:italic}
 .final-card .actions{margin-top:1.2rem}
 @media(max-width:900px){.fl-head{display:none}.fl-row{grid-template-columns:2.2rem 1fr}.fl-it{grid-column:2}}
-.celeb{text-align:center;margin:.4rem 0 1.2rem;padding:1rem 1rem 1.1rem;border:3px solid var(--ink);border-radius:4px;background:radial-gradient(circle at 50% 45%,#fff6cf 0,#f1d07a 75%)}
-.celeb[hidden]{display:none}
-.celeb-top{margin:0;font:700 .95rem var(--title);text-transform:uppercase;letter-spacing:.1em}
-.celeb-word{font:700 clamp(2.4rem,6vw,4.4rem)/1.15 var(--title);color:var(--ink);text-shadow:0 0 14px rgba(255,236,150,.95),0 0 36px rgba(255,190,60,.8)}
-.celeb-cap{margin:.1rem 0 0;font-size:1rem}
-.celeb.go .celeb-word{animation:celebglow 2.4s ease-out both}
-@keyframes celebglow{0%{opacity:0;transform:scale(.7);letter-spacing:.35em;filter:blur(6px)}55%{opacity:1;transform:scale(1.1);filter:blur(0)}100%{opacity:1;transform:scale(1);letter-spacing:normal}}
-@media (prefers-reduced-motion:reduce){.celeb.go .celeb-word{animation:none}}
 /* ---- decorazioni a tono per ogni mito ---- */
 body.t-alcione::before,body.t-vertumno::before,body.t-polifemo::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:-1}
 body.t-alcione::before{background:
@@ -1378,10 +1370,6 @@ function staticCard(c){
   });
   return h('div',{class:'card-grid recap-card'},imgBox(c.img,c.alt),box);
 }
-const CELEB={
-  alcione:{w:'auspicium',c:'da avis («uccello») e specere («osservare»): osservare gli uccelli per leggere la volontà degli dèi'},
-  vertumno:{w:'figura',c:'da fingere: dare forma, modellare'},
-  polifemo:{w:'nemo',c:'da ne + homo: «nessun uomo»'}};
 // Per ogni pezzo vale l'ultima versione scritta, da questo computer o da un altro.
 function bestVersion(i){
   let best=null;
@@ -1401,7 +1389,6 @@ function viewRecompose(){
     p.w.forEach(w=>{ lat.append(wordBtn(w[0],w[1])); lat.append(' '); });
     return {i,lat,cell:h('div',{class:'fl-it'}),sig:''};
   });
-  const cel=h('div',{class:'celeb',hidden:true,'aria-live':'polite'});
   const fill=r=>{
     const b=bestVersion(r.i), sig=b?(b.own?'own':'o'+b.label+':'+b.t):'none';
     if(sig===r.sig) return;
@@ -1416,12 +1403,6 @@ function viewRecompose(){
   };
   const refresh=()=>{
     rows.forEach(fill);
-    const all=M.PIECES.every((_,i)=>bestVersion(i)), cc=CELEB[M.id]||{w:'',c:''};
-    if(all&&cel.hidden){
-      cel.hidden=false; cel.innerHTML='';
-      cel.append(h('p',{class:'celeb-top'},'La storia è completa!'),h('div',{class:'celeb-word',lang:'la'},cc.w),h('p',{class:'celeb-cap'},cc.c));
-      cel.classList.remove('go'); void cel.offsetWidth; cel.classList.add('go');
-    } else if(!all) cel.hidden=true;
   };
   finalRefresh=refresh; refresh();
   return h('div',{},
@@ -1430,7 +1411,6 @@ function viewRecompose(){
     h('div',{class:'box recomp final-card'},
       h('h2',{},'La storia completa'),
       h('p',{class:'lead'},'A sinistra il testo latino, a destra la traduzione di ogni pezzo: se un altro gruppo ha scritto dopo di voi, compare la sua versione. Rileggete: la storia deve scorrere. Se un pezzo manca, tornate ai pezzi.'),
-      cel,
       h('div',{class:'fl-head'},h('span'),h('span',{},'Testo latino'),h('span',{},'Traduzione italiana')),
       rows.map(r=>h('div',{class:'fl-row'},h('div',{class:'fl-n'},String(r.i+1)),r.lat,r.cell)),
       h('div',{class:'actions'},
