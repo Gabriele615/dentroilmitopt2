@@ -306,6 +306,18 @@ h1,h2,h3{font-family:var(--title);line-height:1.2;margin:0}
   .w{opacity:1}
 }
 
+/* ---- condivisione ---- */
+.perr{color:#b3261e;font-weight:700;flex:1 0 100%}
+.gname input.shake{animation:shake .4s}
+.syncst{margin:.5rem 0 0;font-size:.92rem;font-weight:600}
+.syncst.on{color:#1d6b34}
+.syncst.off,.syncst.limit{color:#8a3b12}
+.syncst.connecting{opacity:.75}
+.synchint{margin:.2rem 0 0;font-size:.85rem;opacity:.8}
+.others{margin-top:.7rem;display:grid;gap:.45rem}
+.others[hidden]{display:none}
+.oth{border:2px dashed rgba(23,17,13,.5);border-radius:4px;background:rgba(255,248,230,.7);padding:.45em .7em;font-size:1rem;line-height:1.45}
+.oth b{font-size:.85rem;text-transform:uppercase;letter-spacing:.03em}
 /* ---- foto nelle mini card: intere, senza ritaglio ---- */
 #pop .imgbox.loaded{aspect-ratio:auto;width:fit-content;max-width:100%}
 #pop .imgbox.loaded img{width:auto;height:auto;max-width:100%;max-height:15rem;object-fit:contain}
@@ -1038,14 +1050,25 @@ function viewIntro(){
 
 /* ---------- portale ---------- */
 function viewPortal(){
-  const enter=id=>{ state.group=''; state.myth=id; M=MYTHS[id]; load(); state.cardIdx=0; focusMyth(M); go('cards'); };
+  syncStop();
+  let last=''; try{ last=localStorage.getItem('miti-pass')||''; }catch(e){}
+  const input=h('input',{type:'text',id:'grp',placeholder:"La scrive l'insegnante alla lavagna",value:last,maxlength:'40',autocomplete:'off',autocapitalize:'off',spellcheck:'false','aria-label':"Parola d'ordine"});
+  const err=h('span',{class:'perr',role:'status'});
+  const enter=id=>{
+    const p=normPass(input.value);
+    if(p.length<6){ err.textContent=p?'Servono almeno 6 caratteri.':"Scrivete prima la parola d'ordine."; input.classList.remove('shake'); void input.offsetWidth; input.classList.add('shake'); input.focus(); return; }
+    err.textContent='';
+    state.pass=input.value.trim(); state.ph=sha256(SYNC_SALT+':'+p).slice(0,24); state.group=state.ph.slice(0,10);
+    try{ localStorage.setItem('miti-pass',state.pass); }catch(e){}
+    state.myth=id; M=MYTHS[id]; load(); state.cardIdx=0; focusMyth(M); go('cards'); };
   const doors=ORDER.map(id=>{ const m=MYTHS[id];
     return h('button',{class:'box door',type:'button',onclick:()=>enter(id)},
       imgBox(m.portalImg,m.title,{sq:true}),
       h('div',{class:'dt'},h('h2',{},m.title),h('span',{class:'tag'},'Entra')));
   });
   return h('div',{},
-    h('div',{class:'portal-head'},h('h1',{},'Dentro il mito'),h('p',{},'Ogni gruppo ha un mito da leggere e da tradurre.'),h('p',{},'Scegliete il vostro mito.')),
+    h('div',{class:'portal-head'},h('h1',{},'Dentro il mito'),h('p',{},'Ogni gruppo ha un mito da leggere e da tradurre.'),h('p',{},"Scrivete la parola d'ordine e scegliete il vostro mito.")),
+    h('div',{class:'box gname'},h('label',{for:'grp'},"Parola d'ordine"),input,err),
     h('div',{class:'doors n'+ORDER.length},doors),
     resetRow());
 }
@@ -1058,7 +1081,7 @@ function resetRow(){
     msg.textContent='';
     if(!armed){ armed=true; btn.textContent='Confermate: si cancellano le traduzioni su questo computer'; timer=setTimeout(disarm,5000); return; }
     clearTimeout(timer); disarm();
-    ORDER.forEach(id=>{ try{ localStorage.removeItem(MYTHS[id].store+':'); }catch(e){} });
+    try{ Object.keys(localStorage).forEach(k=>{ if(ORDER.some(id=>k.indexOf(MYTHS[id].store+':')===0)) localStorage.removeItem(k); }); }catch(e){}
     msg.textContent='Fatto: le traduzioni su questo computer sono state cancellate.';
   });
   return h('p',{class:'reset-row'},'Volete rifare tutto? ',btn,msg);
@@ -1183,24 +1206,125 @@ function progressBar(flat){
   requestAnimationFrame(()=>{ box.update(); });
   return box;
 }
+/* ======================== CONDIVISIONE (ntfy.sh) ======================== */
+// Le traduzioni vengono mandate a un canale pubblico con nome lungo e casuale; chi apre lo stesso mito le riceve.
+const SYNC_BASE=window.DIM_SYNC_BASE||'https://ntfy.sh/';
+const SYNC_SALT='okt0rpemaudj0ul8bwr0ve';
+const CLIENT=(()=>{ const mk=()=>Math.random().toString(36).slice(2,10);
+  try{ let c=localStorage.getItem('miti-client'); if(!c){ c=mk(); localStorage.setItem('miti-client',c); } return c; }catch(e){ return mk(); } })();
+const sync={es:null,topic:'',status:'off',others:{},labels:{},timer:null,dirty:false,lastPub:0,blockUntil:0};
+const normPass=p=>String(p||'').toLowerCase().replace(/\s+/g,'');
+function sha256(str){
+  const bytes=Array.from(new TextEncoder().encode(str)), l=bytes.length*8;
+  const primes=[]; for(let n=2;primes.length<64;n++){ if(primes.every(p=>n%p)) primes.push(n); }
+  const K=primes.map(p=>Math.floor((Math.pow(p,1/3)%1)*4294967296)>>>0);
+  const H=primes.slice(0,8).map(p=>Math.floor((Math.sqrt(p)%1)*4294967296)>>>0);
+  bytes.push(0x80); while(bytes.length%64!==56) bytes.push(0);
+  bytes.push(0,0,0,0,(l>>>24)&255,(l>>>16)&255,(l>>>8)&255,l&255);
+  const rr=(x,n)=>(x>>>n)|(x<<(32-n));
+  for(let o=0;o<bytes.length;o+=64){
+    const w=[]; for(let i=0;i<16;i++) w[i]=((bytes[o+4*i]<<24)|(bytes[o+4*i+1]<<16)|(bytes[o+4*i+2]<<8)|bytes[o+4*i+3])>>>0;
+    for(let i=16;i<64;i++){ const s0=rr(w[i-15],7)^rr(w[i-15],18)^(w[i-15]>>>3), s1=rr(w[i-2],17)^rr(w[i-2],19)^(w[i-2]>>>10); w[i]=(w[i-16]+s0+w[i-7]+s1)>>>0; }
+    let [a,b,c,d,e,f,g,h2]=H;
+    for(let i=0;i<64;i++){
+      const S1=rr(e,6)^rr(e,11)^rr(e,25), ch=(e&f)^(~e&g), t1=(h2+S1+ch+K[i]+w[i])>>>0;
+      const S0=rr(a,2)^rr(a,13)^rr(a,22), mj=(a&b)^(a&c)^(b&c), t2=(S0+mj)>>>0;
+      h2=g; g=f; f=e; e=(d+t1)>>>0; d=c; c=b; b=a; a=(t1+t2)>>>0;
+    }
+    [a,b,c,d,e,f,g,h2].forEach((v,i)=>{ H[i]=(H[i]+v)>>>0; });
+  }
+  return H.map(v=>v.toString(16).padStart(8,'0')).join('');
+}
+const syncTopic=()=>'dentro-il-mito-'+(state.ph||'x')+'-'+M.store;
+const SYNC_MSG={
+  on:'Condivisione attiva: vedete anche le traduzioni degli altri computer che lavorano su questo mito.',
+  connecting:'Collegamento in corso…',
+  off:'Condivisione non disponibile: le traduzioni restano solo su questo computer.',
+  limit:'Troppi invii in questo momento: la condivisione riprende tra poco.'};
+function syncStatus(s){ sync.status=s; const el=document.getElementById('syncst'); if(el){ el.textContent=SYNC_MSG[s]; el.className='syncst '+s; } }
+function syncStop(){ clearTimeout(sync.timer); if(sync.es){ try{ sync.es.close(); }catch(e){} } sync.es=null; sync.topic=''; sync.others={}; sync.labels={}; sync.dirty=false; sync.status='off'; }
+function syncStart(){
+  if(!M||!state.ph) return;
+  const topic=syncTopic();
+  if(sync.es&&sync.topic===topic){ syncStatus(sync.status); renderOthers(); return; }
+  syncStop(); sync.topic=topic;
+  if(!window.EventSource){ syncStatus('off'); return; }
+  syncStatus('connecting');
+  try{
+    const es=new EventSource(SYNC_BASE+topic+'/sse?since=all'); sync.es=es;
+    es.addEventListener('open',()=>{ if(sync.status==='connecting'||sync.status==='off') syncStatus('on'); });
+    es.addEventListener('error',()=>{ if(sync.status==='on') syncStatus('connecting'); else if(sync.status==='connecting') syncStatus('off'); });
+    es.addEventListener('message',ev=>{
+      let d; try{ d=JSON.parse(ev.data); }catch(e){ return; }
+      if(!d||d.event!=='message'||typeof d.message!=='string') return;
+      let m; try{ m=JSON.parse(d.message); }catch(e){ return; }
+      if(!m||m.v!==1||!m.c||m.c===CLIENT||typeof m.tr!=='object'||!m.tr) return;
+      const ts=Number(m.ts)||((d.time||0)*1000), old=sync.others[m.c];
+      if(old&&old.ts>ts) return;
+      sync.others[m.c]={ts,tr:m.tr};
+      if(!sync.labels[m.c]) sync.labels[m.c]=Object.keys(sync.labels).length+1;
+      if(sync.status!=='on') syncStatus('on');
+      renderOthers();
+    });
+  }catch(e){ syncStatus('off'); }
+}
+// Sotto ogni pezzo: quello che hanno scritto gli altri computer.
+function renderOthers(){
+  if(!M) return;
+  M.PIECES.forEach((_,i)=>{
+    const box=document.getElementById('oth'+i); if(!box) return;
+    box.innerHTML='';
+    Object.keys(sync.others).sort((a,b)=>sync.labels[a]-sync.labels[b]).forEach(c=>{
+      const t=String((sync.others[c].tr||{})[i]||'').trim(); if(!t) return;
+      box.append(h('div',{class:'oth'},h('b',{},'Un altro gruppo ('+sync.labels[c]+'): '),t));
+    });
+    box.hidden=!box.children.length;
+  });
+}
+function syncQueue(){
+  sync.dirty=true; clearTimeout(sync.timer);
+  const wait=Math.max(4000,sync.lastPub+8000-Date.now(),sync.blockUntil-Date.now());
+  sync.timer=setTimeout(syncPublish,wait);
+}
+function syncPublish(){
+  if(!sync.dirty||!M||!sync.topic) return;
+  if(Date.now()<sync.blockUntil){ syncQueue(); return; }
+  const cap=Object.keys(state.tr).length>4?450:600, tr={};
+  Object.keys(state.tr).forEach(i=>{ const t=String(state.tr[i]||'').trim(); if(t) tr[i]=t.slice(0,cap); });
+  sync.dirty=false; sync.lastPub=Date.now();
+  fetch(SYNC_BASE+sync.topic,{method:'POST',body:JSON.stringify({v:1,c:CLIENT,ts:Date.now(),tr})})
+    .then(r=>{ if(r.status===429){ sync.blockUntil=Date.now()+60000; sync.dirty=true; syncStatus('limit'); syncQueue(); }
+               else if(r.ok&&sync.status==='limit') syncStatus('on'); })
+    .catch(()=>{ sync.dirty=true; });
+}
+document.addEventListener('visibilitychange',()=>{ if(document.hidden&&sync.dirty){ clearTimeout(sync.timer); syncPublish(); } });
+window.addEventListener('pagehide',()=>{ if(sync.dirty) syncPublish(); });
+
 function viewTranslate(){
+  syncStart();
   const bar=progressBar(false);
   const list=h('ol',{class:'pieces'},M.PIECES.map((p,i)=>{
     const ta=h('textarea',{rows:'2',id:'ta'+i,placeholder:`Scrivi qui la traduzione del pezzo ${i+1}`});
     ta.value=state.tr[i]||'';
-    ta.addEventListener('input',()=>{ state.tr[i]=ta.value; save(); bar.update(); });
+    ta.addEventListener('input',()=>{ state.tr[i]=ta.value; save(); bar.update(); syncQueue(); });
+    ta.addEventListener('blur',()=>{ if(sync.dirty){ clearTimeout(sync.timer); sync.timer=setTimeout(syncPublish,Math.max(300,sync.lastPub+8000-Date.now())); } });
     return h('li',{class:'piece'},
       h('div',{class:'phead'},h('span',{class:'pnum'},String(i+1))),
       buildLatin(p),
-      h('label',{class:'trl',for:'ta'+i},'Traduzione'),ta);
+      h('label',{class:'trl',for:'ta'+i},'Traduzione'),ta,
+      h('div',{class:'others',id:'oth'+i,hidden:true,'aria-live':'polite'}));
   }));
+  afterRender=()=>{ syncStatus(sync.status); renderOthers(); };
   return h('div',{},
-    h('div',{class:'box banner'},h('h2',{},'Il finale della storia'),h('p',{},'Ecco il finale della storia: traducetelo pezzo per pezzo. Cliccate una parola per aprire il dizionario. Sotto ogni pezzo scrivete la traduzione.')),
+    h('div',{class:'box banner'},h('h2',{},'Il finale della storia'),h('p',{},'Ecco il finale della storia: traducetelo pezzo per pezzo. Cliccate una parola per aprire il dizionario. Sotto ogni pezzo scrivete la traduzione.'),
+      h('p',{id:'syncst',class:'syncst'}),
+      h('p',{class:'synchint'},"Parola d'ordine: ",h('b',{},state.pass||''),'. Deve essere uguale su tutti i computer, altrimenti non vi vedete. Niente nomi o dati personali nelle traduzioni.')),
     h('div',{class:'toolbar'},h('button',{class:'btn',type:'button',onclick:()=>openDict()},'Dizionario'),h('button',{class:'btn',type:'button',onclick:()=>openRip()},'Ripassi')),
     bar,
     list,
     h('div',{class:'bottom'},h('button',{class:'btn',type:'button',onclick:()=>{ save(); go('recompose'); }},'Ricomponi il testo')));
 }
+
 
 /* ---------- ricomposizione ---------- */
 const joinTr=()=>M.PIECES.map((_,i)=>(state.tr[i]||'').trim()).filter(Boolean).join(' ');
