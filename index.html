@@ -306,6 +306,35 @@ h1,h2,h3{font-family:var(--title);line-height:1.2;margin:0}
   .w{opacity:1}
 }
 
+/* ---- schermata finale: una riga per pezzo ---- */
+.fl-head,.fl-row{display:grid;grid-template-columns:2.2rem minmax(0,1fr) minmax(0,1fr);gap:1rem;align-items:start}
+.fl-head{font:700 .95rem var(--title);text-transform:uppercase;margin:.4rem 0 .3rem}
+.fl-row{padding:.8rem 0;border-top:2px solid rgba(23,17,13,.2)}
+.fl-n{width:1.9rem;height:1.9rem;border-radius:50%;background:var(--ink);color:var(--ivory);display:grid;place-items:center;font:700 .85rem var(--title)}
+.fl-la{font-size:clamp(1.15rem,1.5vw,1.7rem);line-height:1.6}
+.fl-la .lw{display:inline}
+.fl-it textarea{min-height:5rem;height:auto}
+.fl-none{margin:0;opacity:.6;font-style:italic}
+.final-card .actions{margin-top:1.2rem}
+@media(max-width:900px){.fl-head{display:none}.fl-row{grid-template-columns:2.2rem 1fr}.fl-it{grid-column:2}}
+.celeb{text-align:center;margin:.4rem 0 1.2rem;padding:1rem 1rem 1.1rem;border:3px solid var(--ink);border-radius:4px;background:radial-gradient(circle at 50% 45%,#fff6cf 0,#f1d07a 75%)}
+.celeb[hidden]{display:none}
+.celeb-top{margin:0;font:700 .95rem var(--title);text-transform:uppercase;letter-spacing:.1em}
+.celeb-word{font:700 clamp(2.4rem,6vw,4.4rem)/1.15 var(--title);color:var(--ink);text-shadow:0 0 14px rgba(255,236,150,.95),0 0 36px rgba(255,190,60,.8)}
+.celeb-cap{margin:.1rem 0 0;font-size:1rem}
+.celeb.go .celeb-word{animation:celebglow 2.4s ease-out both}
+@keyframes celebglow{0%{opacity:0;transform:scale(.7);letter-spacing:.35em;filter:blur(6px)}55%{opacity:1;transform:scale(1.1);filter:blur(0)}100%{opacity:1;transform:scale(1);letter-spacing:normal}}
+@media (prefers-reduced-motion:reduce){.celeb.go .celeb-word{animation:none}}
+/* ---- decorazioni a tono per ogni mito ---- */
+body.t-alcione::before,body.t-vertumno::before,body.t-polifemo::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:-1}
+body.t-alcione::before{background:
+ url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='40' viewBox='0 0 220 40'%3E%3Cpath d='M0 22Q27 4 55 22T110 22T165 22T220 22' fill='none' stroke='%23ffffff' stroke-opacity='.2' stroke-width='3'/%3E%3C/svg%3E") repeat-x left 0 bottom 0,
+ url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='40' viewBox='0 0 220 40'%3E%3Cpath d='M0 22Q27 4 55 22T110 22T165 22T220 22' fill='none' stroke='%23ffffff' stroke-opacity='.12' stroke-width='3'/%3E%3C/svg%3E") repeat-x left 70px bottom 34px,
+ url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='200' viewBox='0 0 260 200'%3E%3Ccircle cx='30' cy='40' r='2' fill='%23fff' fill-opacity='.35'/%3E%3Ccircle cx='150' cy='20' r='1.6' fill='%23fff' fill-opacity='.3'/%3E%3Ccircle cx='220' cy='110' r='2.2' fill='%23fff' fill-opacity='.35'/%3E%3Ccircle cx='90' cy='150' r='1.5' fill='%23fff' fill-opacity='.25'/%3E%3C/svg%3E")}
+body.t-vertumno::before{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cg fill='%23ffffff' fill-opacity='.09'%3E%3Cpath d='M30 50C42 28 66 28 76 44C60 58 42 60 30 50Z'/%3E%3Cpath d='M140 30C150 12 172 14 178 30C164 40 150 42 140 30Z' transform='rotate(40 160 30)'/%3E%3Cpath d='M110 140C122 118 146 118 156 134C140 148 122 150 110 140Z' transform='rotate(-30 130 140)'/%3E%3Cpath d='M20 170C30 152 50 152 58 166C44 176 30 178 20 170Z' transform='rotate(70 40 166)'/%3E%3Ccircle cx='190' cy='190' r='6'/%3E%3Ccircle cx='72' cy='104' r='4'/%3E%3C/g%3E%3C/svg%3E")}
+body.t-polifemo::before{background:
+ url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='70' viewBox='0 0 150 70'%3E%3Cg fill='%23000' fill-opacity='.22'%3E%3Cpath d='M0 70H44L22 18Z'/%3E%3Cpath d='M52 70H92L74 36Z'/%3E%3Cpath d='M100 70H146L124 6Z'/%3E%3C/g%3E%3C/svg%3E") repeat-x left 0 bottom 0,
+ radial-gradient(circle at 6% 100%,rgba(255,150,50,.3),transparent 42%)}
 /* ---- condivisione ---- */
 .perr{color:#b3261e;font-weight:700;flex:1 0 100%}
 .gname input.shake{animation:shake .4s}
@@ -336,7 +365,7 @@ h1,h2,h3{font-family:var(--title);line-height:1.2;margin:0}
 .final-card .split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1.4rem;align-items:start;margin:0 0 1.2rem}
 .final-card .split-col h3{margin:0 0 .5rem}
 .final-card .story-la{margin:0;font-size:clamp(1.25rem,1.6vw,1.9rem)}
-.final-card textarea{min-height:18rem}
+.final-card textarea{min-height:6rem}
 @media(max-width:900px){.final-card .split{grid-template-columns:1fr}}
 
 /* ---- Ceice e Alcione ---- */
@@ -861,13 +890,13 @@ function h(tag,props,...kids){
 }
 const skey=()=>M.store+':'+state.group.trim().toLowerCase();
 function save(){
-  try{ localStorage.setItem(skey(),JSON.stringify({tr:state.tr,final:state.final,finalEdited:state.finalEdited})); }catch(e){}
+  try{ localStorage.setItem(skey(),JSON.stringify({tr:state.tr,trTs:state.trTs,final:state.final,finalEdited:state.finalEdited})); }catch(e){}
 }
 function load(){
-  state.tr={}; state.final=''; state.finalEdited=false;
+  state.tr={}; state.trTs={}; state.final=''; state.finalEdited=false;
   try{
     const s=JSON.parse(localStorage.getItem(skey())||'null');
-    if(s){ state.tr=s.tr||{}; state.final=s.final||''; state.finalEdited=!!s.finalEdited; }
+    if(s){ state.tr=s.tr||{}; state.trTs=s.trTs||{}; state.final=s.final||''; state.finalEdited=!!s.finalEdited; }
   }catch(e){}
 }
 const hasProgress=()=>Object.values(state.tr).some(v=>(v||'').trim());
@@ -1018,7 +1047,7 @@ function updateHeader(){
 /* ======================== NAVIGAZIONE ======================== */
 function go(v){ state.view=v; render(); window.scrollTo(0,0); }
 function render(){
-  clearTimeout(twTimer); clearInterval(introTimer); closePop(); afterRender=null;
+  clearTimeout(twTimer); clearInterval(introTimer); closePop(); afterRender=null; finalRefresh=null;
   document.body.className=(M&&state.view!=='portal'&&state.view!=='intro')?('t-'+M.theme):'';
   const app=$('#app'); app.innerHTML='';
   const view={intro:viewIntro,portal:viewPortal,cards:viewCards,translate:viewTranslate,recompose:viewRecompose,done:viewDone}[state.view]();
@@ -1212,6 +1241,7 @@ const SYNC_BASE=window.DIM_SYNC_BASE||'https://ntfy.sh/';
 const SYNC_SALT='okt0rpemaudj0ul8bwr0ve';
 const CLIENT=(()=>{ const mk=()=>Math.random().toString(36).slice(2,10);
   try{ let c=localStorage.getItem('miti-client'); if(!c){ c=mk(); localStorage.setItem('miti-client',c); } return c; }catch(e){ return mk(); } })();
+let finalRefresh=null;
 const sync={es:null,topic:'',status:'off',others:{},labels:{},timer:null,dirty:false,lastPub:0,blockUntil:0};
 const normPass=p=>String(p||'').toLowerCase().replace(/\s+/g,'');
 function sha256(str){
@@ -1261,7 +1291,7 @@ function syncStart(){
       if(!m||m.v!==1||!m.c||m.c===CLIENT||typeof m.tr!=='object'||!m.tr) return;
       const ts=Number(m.ts)||((d.time||0)*1000), old=sync.others[m.c];
       if(old&&old.ts>ts) return;
-      sync.others[m.c]={ts,tr:m.tr};
+      sync.others[m.c]={ts,tr:m.tr,tsp:(m.tsp&&typeof m.tsp==='object')?m.tsp:{}};
       if(!sync.labels[m.c]) sync.labels[m.c]=Object.keys(sync.labels).length+1;
       if(sync.status!=='on') syncStatus('on');
       renderOthers();
@@ -1280,6 +1310,7 @@ function renderOthers(){
     });
     box.hidden=!box.children.length;
   });
+  if(finalRefresh) finalRefresh();
 }
 function syncQueue(){
   sync.dirty=true; clearTimeout(sync.timer);
@@ -1289,10 +1320,10 @@ function syncQueue(){
 function syncPublish(){
   if(!sync.dirty||!M||!sync.topic) return;
   if(Date.now()<sync.blockUntil){ syncQueue(); return; }
-  const cap=Object.keys(state.tr).length>4?450:600, tr={};
-  Object.keys(state.tr).forEach(i=>{ const t=String(state.tr[i]||'').trim(); if(t) tr[i]=t.slice(0,cap); });
+  const cap=Object.keys(state.tr).length>4?420:560, tr={}, tsp={};
+  Object.keys(state.tr).forEach(i=>{ const t=String(state.tr[i]||'').trim(); if(t){ tr[i]=t.slice(0,cap); tsp[i]=(state.trTs&&state.trTs[i])||0; } });
   sync.dirty=false; sync.lastPub=Date.now();
-  fetch(SYNC_BASE+sync.topic,{method:'POST',body:JSON.stringify({v:1,c:CLIENT,ts:Date.now(),tr})})
+  fetch(SYNC_BASE+sync.topic,{method:'POST',body:JSON.stringify({v:1,c:CLIENT,ts:Date.now(),tr,tsp})})
     .then(r=>{ if(r.status===429){ sync.blockUntil=Date.now()+60000; sync.dirty=true; syncStatus('limit'); syncQueue(); }
                else if(r.ok&&sync.status==='limit') syncStatus('on'); })
     .catch(()=>{ sync.dirty=true; });
@@ -1306,7 +1337,7 @@ function viewTranslate(){
   const list=h('ol',{class:'pieces'},M.PIECES.map((p,i)=>{
     const ta=h('textarea',{rows:'2',id:'ta'+i,placeholder:`Scrivi qui la traduzione del pezzo ${i+1}`});
     ta.value=state.tr[i]||'';
-    ta.addEventListener('input',()=>{ state.tr[i]=ta.value; save(); bar.update(); syncQueue(); });
+    ta.addEventListener('input',()=>{ state.tr[i]=ta.value; state.trTs[i]=Date.now(); save(); bar.update(); syncQueue(); });
     ta.addEventListener('blur',()=>{ if(sync.dirty){ clearTimeout(sync.timer); sync.timer=setTimeout(syncPublish,Math.max(300,sync.lastPub+8000-Date.now())); } });
     return h('li',{class:'piece'},
       h('div',{class:'phead'},h('span',{class:'pnum'},String(i+1))),
@@ -1347,26 +1378,66 @@ function staticCard(c){
   });
   return h('div',{class:'card-grid recap-card'},imgBox(c.img,c.alt),box);
 }
+const CELEB={
+  alcione:{w:'auspicium',c:'da avis («uccello») e specere («osservare»): osservare gli uccelli per leggere la volontà degli dèi'},
+  vertumno:{w:'figura',c:'da fingere: dare forma, modellare'},
+  polifemo:{w:'nemo',c:'da ne + homo: «nessun uomo»'}};
+// Per ogni pezzo vale l'ultima versione scritta, da questo computer o da un altro.
+function bestVersion(i){
+  let best=null;
+  const own=String(state.tr[i]||'').trim();
+  if(own) best={own:true,t:own,ts:(state.trTs&&state.trTs[i])||0};
+  Object.keys(sync.others).forEach(c=>{
+    const o=sync.others[c], t=String((o.tr||{})[i]||'').trim(); if(!t) return;
+    const ts=Number((o.tsp||{})[i])||o.ts||0;
+    if(!best||ts>best.ts) best={own:false,t,ts,label:sync.labels[c]};
+  });
+  return best;
+}
 function viewRecompose(){
-  // Finché la versione finale non viene modificata a mano, si aggiorna dai pezzi.
-  if(!state.finalEdited) state.final=joinTr();
-  const ta=h('textarea',{rows:'12',id:'final','aria-label':'Traduzione in italiano'}); ta.value=state.final;
-  ta.addEventListener('input',()=>{ state.final=ta.value; state.finalEdited=true; save(); });
+  syncStart();
+  const rows=M.PIECES.map((p,i)=>{
+    const lat=h('div',{class:'fl-la',lang:'la'});
+    p.w.forEach(w=>{ lat.append(wordBtn(w[0],w[1])); lat.append(' '); });
+    return {i,lat,cell:h('div',{class:'fl-it'}),sig:''};
+  });
+  const cel=h('div',{class:'celeb',hidden:true,'aria-live':'polite'});
+  const fill=r=>{
+    const b=bestVersion(r.i), sig=b?(b.own?'own':'o'+b.label+':'+b.t):'none';
+    if(sig===r.sig) return;
+    if(r.sig==='own'&&r.cell.contains(document.activeElement)) return;   // non disturbare chi sta scrivendo
+    r.sig=sig; r.cell.innerHTML='';
+    if(!b) r.cell.append(h('p',{class:'fl-none'},'Non ancora tradotto.'));
+    else if(b.own){
+      const ta=h('textarea',{rows:'3','aria-label':'Traduzione del pezzo '+(r.i+1)}); ta.value=b.t;
+      ta.addEventListener('input',()=>{ state.tr[r.i]=ta.value; state.trTs[r.i]=Date.now(); save(); syncQueue(); });
+      r.cell.append(ta);
+    } else r.cell.append(h('div',{class:'oth'},h('b',{},'Un altro gruppo ('+b.label+'): '),b.t));
+  };
+  const refresh=()=>{
+    rows.forEach(fill);
+    const all=M.PIECES.every((_,i)=>bestVersion(i)), cc=CELEB[M.id]||{w:'',c:''};
+    if(all&&cel.hidden){
+      cel.hidden=false; cel.innerHTML='';
+      cel.append(h('p',{class:'celeb-top'},'La storia è completa!'),h('div',{class:'celeb-word',lang:'la'},cc.w),h('p',{class:'celeb-cap'},cc.c));
+      cel.classList.remove('go'); void cel.offsetWidth; cel.classList.add('go');
+    } else if(!all) cel.hidden=true;
+  };
+  finalRefresh=refresh; refresh();
   return h('div',{},
     progressBar(true),
     h('div',{class:'recap'},M.CARDS.map(staticCard)),
     h('div',{class:'box recomp final-card'},
       h('h2',{},'La storia completa'),
-      h('p',{class:'lead'},'A sinistra il testo latino, a destra la vostra traduzione. Rileggetela: deve scorrere come un racconto. Correggete quello che non suona bene.'),
-      h('div',{class:'split'},
-        h('div',{class:'split-col'},h('h3',{},'Testo latino'),latinFlow()),
-        h('div',{class:'split-col'},h('label',{class:'trl',for:'final'},'Traduzione italiana'),ta)),
+      h('p',{class:'lead'},'A sinistra il testo latino, a destra la traduzione di ogni pezzo: se un altro gruppo ha scritto dopo di voi, compare la sua versione. Rileggete: la storia deve scorrere. Se un pezzo manca, tornate ai pezzi.'),
+      cel,
+      h('div',{class:'fl-head'},h('span'),h('span',{},'Testo latino'),h('span',{},'Traduzione italiana')),
+      rows.map(r=>h('div',{class:'fl-row'},h('div',{class:'fl-n'},String(r.i+1)),r.lat,r.cell)),
       h('div',{class:'actions'},
         h('button',{class:'btn alt',type:'button',onclick:()=>{ save(); go('translate'); }},'Torna ai pezzi'),
         h('button',{class:'btn alt',type:'button',onclick:()=>{ save(); state.cardIdx=0; go('cards'); }},'Torna alla storia'),
         h('button',{class:'btn alt',type:'button',onclick:()=>{ save(); go('portal'); }},"Torna all'inizio"))));
 }
-
 
 /* ---------- fine ---------- */
 function viewDone(){
